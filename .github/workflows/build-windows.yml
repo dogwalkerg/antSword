@@ -18,19 +18,27 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "20"
-          cache: npm
 
       - name: Install project dependencies
-        run: npm install --no-package-lock
+        run: npm install --no-package-lock --legacy-peer-deps
 
       - name: Build frontend bundles
         run: npx webpack --progress --color
 
       - name: Install Electron Packager
-        run: npm install --no-save --no-package-lock electron-packager@17.1.2
+        run: npm install --no-save --no-package-lock --legacy-peer-deps electron-packager@17.1.2
 
       - name: Package Windows x64 application
-        run: npx electron-packager . AntSword --platform=win32 --arch=x64 --electron-version=0.36.10 --out=dist --overwrite --prune=true --ignore="^/.git($|/)" --ignore="^/screenshots($|/)"
+        run: >-
+          npx electron-packager . AntSword
+          --platform=win32
+          --arch=x64
+          --electron-version=0.36.10
+          --out=dist
+          --overwrite
+          --prune=true
+          --ignore="^/.git($|/)"
+          --ignore="^/screenshots($|/)"
 
       - name: Upload Windows build
         uses: actions/upload-artifact@v4

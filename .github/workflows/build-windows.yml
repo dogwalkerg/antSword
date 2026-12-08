@@ -1,0 +1,41 @@
+name: Build AntSword for Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - master
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Install project dependencies
+        run: npm install --no-package-lock
+
+      - name: Build frontend bundles
+        run: npx webpack --progress --color
+
+      - name: Install Electron Packager
+        run: npm install --no-save --no-package-lock electron-packager@17.1.2
+
+      - name: Package Windows x64 application
+        run: npx electron-packager . AntSword --platform=win32 --arch=x64 --electron-version=0.36.10 --out=dist --overwrite --prune=true --ignore="^/.git($|/)" --ignore="^/screenshots($|/)"
+
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: AntSword-Windows-x64
+          path: dist/AntSword-win32-x64/
+          if-no-files-found: error
+          retention-days: 14
